@@ -27,7 +27,7 @@ No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium 
 
 * Opens on the people you follow instead of "For you"
 * Removes the endless Reels feed. Clicking a Reel opens just that video, also in Explore
-* Hides sponsored posts
+* Hides sponsored posts and removes the ads between stories
 
 **X**
 
@@ -76,7 +76,7 @@ The times come from [SponsorBlock](https://sponsor.ajay.app), a free database fi
 | `rules/ads.json` | Ad servers that never get to load, built by `tools/build-rules.mjs` |
 | `scripts/hide.css` | Hides empty ad boxes and sponsored posts |
 | `scripts/youtube-*` | One file per YouTube feature |
-| `scripts/instagram-*` | Removes the endless Reels feed |
+| `scripts/instagram-*` | Removes ads between stories and the endless Reels feed |
 | `scripts/following.*` | Opens Instagram and X on the people you follow |
 
 To block another ad server, add it to `tools/build-rules.mjs`, then run `node tools/build-rules.mjs`.

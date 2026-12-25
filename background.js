@@ -60,6 +60,7 @@ async function sync() {
         ...(on.hideAi ? ["youtube-ai.js", "youtube-ai.css"] : []),
         ...(on.blockChannels ? ["toast.js", "toast.css", "youtube-channels.js", "youtube-channels.css"] : []),
       ], top),
+      add("ig-data", INSTAGRAM, ["instagram-data.js"], { ...top, world: "MAIN" }),
       on.noReels && add("ig-reels", INSTAGRAM, ["instagram-page.js", "instagram.css"], top),
       (on.followInstagram || on.followX) && add("following", [
         ...(on.followInstagram ? INSTAGRAM : []),
