@@ -4,6 +4,7 @@
 (() => {
   const { all, read } = globalThis.noAdsTiles;
   const AT_ONCE = 6;
+  const TRIES = 3;
 
   // Only wording that says the video is AI made. AI stays in capitals: "ai" is a word in other languages.
   const SAYS_AI = [
@@ -18,6 +19,7 @@
 
   const answers = new Map(); // id -> true (AI) or false
   const busy = new Set();
+  const failed = new Map(); // id -> how often its check went wrong
   const queue = [];
   let running = 0;
   let restUntil = 0;
@@ -38,6 +40,7 @@
       },
       body: JSON.stringify({ videoId: id, context: { client: { clientName: "WEB", clientVersion: version, hl: "en" } } }),
     });
+    if (response.status === 429 || response.status === 403) restUntil = Date.now() + 60_000; // give YouTube a break
     if (!response.ok) throw new Error(`YouTube answered ${response.status}`);
     const parts = (await response.json()).contents?.twoColumnWatchNextResults?.results?.results?.contents ?? [];
     const info = parts.find((p) => p.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer;
@@ -48,52 +51,66 @@
 
   const send = (type, data) => chrome.runtime.sendMessage({ type, ...data });
 
-  async function check(video) {
-    let ai = saysAi(video);
-    let reason = "The title says it is AI made";
-    if (!ai) {
-      ai = await hasLabel(video.id);
-      reason = "YouTube labels it as made with AI";
-    }
+  // Not waiting for the answer: remembering it must never hold up the page.
+  function decide(video, ai, reason) {
     answers.set(video.id, ai);
-    await send("learn", { videos: [{ ...video, ai, reason }] });
+    busy.delete(video.id);
+    send("learn", { videos: [{ ...video, ai, reason }] }).catch(() => {});
+  }
+
+  async function check(video) {
+    try {
+      decide(video, await hasLabel(video.id), "YouTube labels it as made with AI");
+    } catch {
+      // One odd video must not stop the others. Try it again later, then let it be.
+      const times = (failed.get(video.id) ?? 0) + 1;
+      failed.set(video.id, times);
+      if (times >= TRIES) {
+        busy.delete(video.id);
+        answers.set(video.id, false);
+      } else setTimeout(() => queue.push(video), 5000);
+    }
   }
 
   function work() {
     while (running < AT_ONCE && queue.length && Date.now() > restUntil) {
-      const video = queue.shift();
       running++;
-      check(video)
-        .catch(() => { restUntil = Date.now() + 60_000; }) // give YouTube a break
-        .finally(() => { running--; busy.delete(video.id); paint(); work(); });
+      check(queue.shift()).finally(() => { running--; paint(); work(); });
     }
   }
 
   function paint() {
-    const unknown = [];
+    for (const tile of all()) {
+      // YouTube reuses tiles for new videos, so decide again every time.
+      tile.toggleAttribute("data-no-ads-ai", answers.get(read(tile)?.id) === true);
+    }
+  }
+
+  // Only scan() may call this: whatever it returns still has to be checked.
+  function takeNew() {
+    const found = [];
     for (const tile of all()) {
       const video = read(tile);
-      // YouTube reuses tiles for new videos, so decide again every time.
-      tile.toggleAttribute("data-no-ads-ai", !!video && answers.get(video.id) === true);
-      if (video && !answers.has(video.id) && !busy.has(video.id)) {
-        busy.add(video.id);
-        unknown.push(video);
-      }
+      if (!video || answers.has(video.id) || busy.has(video.id)) continue;
+      busy.add(video.id);
+      found.push(video);
     }
-    return unknown;
+    return found;
   }
 
   async function scan() {
     if (!chrome.runtime?.id) return clearInterval(timer); // the extension was reloaded
     if (document.hidden) return;
-    const unknown = paint();
+    paint();
+    const unknown = takeNew();
     if (unknown.length) {
       const known = await send("lookup", { ids: unknown.map((v) => v.id) }).catch(() => ({}));
       for (const video of unknown) {
         if (typeof known?.[video.id] === "boolean") {
           answers.set(video.id, known[video.id]);
           busy.delete(video.id);
-        } else queue.push(video);
+        } else if (saysAi(video)) decide(video, true, "The title says it is AI made");
+        else queue.push(video);
       }
       paint();
     }
