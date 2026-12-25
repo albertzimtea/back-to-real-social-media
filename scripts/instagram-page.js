@@ -8,43 +8,45 @@
   function insteadOf(path) {
     if (/^\/reels\/?$/.test(path)) return "/";
     const id = oneReel(path);
-    if (!id) return null;
-    // If Instagram ever sends that page back here, stop instead of looping.
-    const last = sessionStorage.getItem("no-ads-reel");
-    if (last === id) {
-      sessionStorage.removeItem("no-ads-reel");
-      return "/";
-    }
-    return `/p/${id}/`;
+    return id ? `/p/${id}/` : null;
   }
 
   let leaving = false;
   function leaveFeed() {
-    const target = insteadOf(location.pathname);
-    if (!target || leaving) return;
+    if (leaving) return;
+    let target = insteadOf(location.pathname);
+    if (!target) return;
     leaving = true;
-    const id = oneReel(location.pathname);
-    if (id && target !== "/") sessionStorage.setItem("no-ads-reel", id);
+    // If Instagram sends the single video straight back here, go home instead of looping.
+    const [last, time] = (sessionStorage.getItem("no-ads-reel") ?? "").split(" ");
+    if (last === target && Date.now() - time < 5000) target = "/";
+    sessionStorage.setItem("no-ads-reel", `${target} ${Date.now()}`);
     location.replace(target);
   }
   leaveFeed();
+  // Going back can bring this page back as it was left, so start fresh.
+  addEventListener("pageshow", () => { leaving = false; });
 
   // Clicking a Reel opens that one video, before Instagram opens the feed.
+  // Explore links to /p/ but still opens the feed, so its Reels are caught too.
   document.addEventListener("click", (event) => {
-    const link = event.target.closest?.('a[href^="/reels/"]');
-    const target = link && insteadOf(new URL(link.href).pathname);
-    if (!target || event.metaKey || event.ctrlKey) return;
+    const link = event.target.closest?.("a[href]");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const { origin, pathname } = new URL(link.href);
+    if (origin !== location.origin) return;
+    const inExplore = location.pathname.startsWith("/explore") && /^\/p\/[\w-]+\/?$/.test(pathname) && link.querySelector('svg[aria-label="Reel"]');
+    const target = inExplore ? pathname : insteadOf(pathname);
+    if (!target) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    sessionStorage.removeItem("no-ads-reel");
     location.assign(target);
   }, true);
 
   function tidy() {
     leaveFeed();
-    document.documentElement.toggleAttribute("data-no-ads-explore", location.pathname.startsWith("/explore"));
+    const home = location.pathname === "/";
     for (const post of document.querySelectorAll("article")) {
-      const isReel = [...post.querySelectorAll('a[href^="/reels/"]')].some((a) => oneReel(new URL(a.href).pathname));
+      const isReel = home && [...post.querySelectorAll('a[href^="/reels/"]')].some((a) => oneReel(new URL(a.href).pathname));
       const stranger = isReel && [...post.querySelectorAll('button, [role="button"]')].some((b) => FOLLOW.has(b.textContent.trim()));
       post.toggleAttribute("data-no-ads-reel", stranger);
     }

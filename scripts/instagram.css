@@ -8,16 +8,3 @@ a[href="/reels/"],
 article:has(a[href*="/ads/ig_redirect"]) {
   display: none !important;
 }
-
-/* Explore: take out the Reels, then close the gaps so the photos sit together */
-[data-no-ads-explore] main div:has(> div > a svg[aria-label="Reel"]) {
-  display: none !important;
-}
-[data-no-ads-explore] main div:has(> div > div > div > a[href^="/p/"] svg[aria-label="Reel"]) {
-  display: grid !important;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 1px;
-}
-[data-no-ads-explore] main div:has(> div > div > div > a[href^="/p/"] svg[aria-label="Reel"]) > div {
-  display: contents !important;
-}

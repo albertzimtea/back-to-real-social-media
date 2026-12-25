@@ -18,7 +18,8 @@ No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium 
 **Instagram on desktop**
 
 * Removes the endless Reels feed. Videos from people you follow stay in your home feed, and clicking one opens just that video
-* Hides suggested Reels from people you do not follow, and takes Reels out of Explore
+* Hides suggested Reels from people you do not follow in your home feed
+* Reels in Explore stay, and clicking one opens just that video
 * Hides sponsored posts
 
 The popup has a switch for the current site, all sites and AI videos.
