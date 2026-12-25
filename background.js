@@ -39,6 +39,7 @@ async function sync() {
       // Runs inside the page itself, before YouTube's own code reads its data.
       { ...base, ...skip, id: "yt-data", matches: YOUTUBE, js: ["scripts/youtube-data.js"], world: "MAIN" },
       { ...base, ...skip, id: "yt-page", matches: YOUTUBE, js: ["scripts/youtube-page.js"], css: ["scripts/youtube.css"] },
+      { ...base, ...skip, id: "ig-page", allFrames: false, matches: ["*://www.instagram.com/*"], js: ["scripts/instagram-page.js"], css: ["scripts/instagram.css"] },
       ...(hideAi
         ? [{ ...base, ...skip, id: "yt-ai", allFrames: false, matches: ["*://www.youtube.com/*"], js: ["scripts/youtube-ai.js"] }]
         : []),

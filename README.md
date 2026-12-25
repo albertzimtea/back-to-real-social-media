@@ -1,14 +1,25 @@
-# No Ads
+# Back to real social media
 
-A small extension for Dia, Chrome and other Chromium browsers. It blocks ads across the web and cleans up YouTube.
+No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium browsers. It blocks ads across the web, with extra care for social media.
 
 ## What it does
 
+**Every website**
+
 * Blocks 163 ad servers and hides the empty boxes they leave behind
-* Removes video ads and sponsored tiles on YouTube
-* Removes Shorts and Playables (games) on YouTube
-* Shows 4 larger videos per row on the YouTube home feed
+
+**YouTube**
+
+* Removes video ads and sponsored tiles
+* Removes Shorts and Playables (games)
 * Hides AI made videos, using the AI label YouTube makes creators set
+* Shows 4 larger videos per row on the home feed
+
+**Instagram on desktop**
+
+* Removes the endless Reels feed. Videos from people you follow stay in your home feed, and clicking one opens just that video
+* Hides suggested Reels from people you do not follow, and takes Reels out of Explore
+* Hides sponsored posts
 
 The popup has a switch for the current site, all sites and AI videos.
 
@@ -33,8 +44,9 @@ It cannot look at a thumbnail and tell. An AI video that nobody labelled still s
 ## What it cannot do
 
 * YouTube can hold back a video for about as long as its opening ad would have run. You get a short wait instead of the ad.
-* Ads inside Twitch streams, sponsored posts on Instagram and Facebook and sponsor segments read out by creators still show.
-* YouTube changes often, so parts of this will break now and then.
+* Ads inside Twitch streams, sponsored posts on Facebook and sponsor segments read out by creators still show.
+* The AI filter only works on YouTube for now.
+* YouTube and Instagram change often, so parts of this will break now and then.
 
 ## What is where
 
@@ -47,6 +59,7 @@ It cannot look at a thumbnail and tell. An AI video that nobody labelled still s
 | `scripts/youtube-data.js` | Takes ads, Shorts and games out of YouTube's data before the page reads it |
 | `scripts/youtube-page.js` | Safety net: mutes and skips a video ad that still starts |
 | `scripts/youtube-ai.js` | Finds and hides AI made videos |
+| `scripts/instagram-page.js`, `scripts/instagram.css` | Everything for Instagram |
 | `scripts/youtube.css` | Hides what is left and sets 4 videos per row |
 
 To block another ad server, add it to `tools/build-rules.mjs`, then run `node tools/build-rules.mjs`.
