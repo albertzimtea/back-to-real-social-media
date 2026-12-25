@@ -15,7 +15,7 @@ No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium 
 
 **YouTube**
 
-* Removes video ads and sponsored tiles
+* Removes video ads, sponsored tiles and YouTube's own promo rows for Premium
 * Skips sponsor segments inside videos, with an Undo button
 * Removes Shorts and Playables (games)
 * Hides AI made videos, using the AI label YouTube makes creators set

@@ -4,10 +4,19 @@
   const keepShorts = !!window.__noAdsKeepShorts;
   delete window.__noAdsKeepShorts;
   const PLAYER_KEYS = ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams"];
-  const MARKERS = /"(?:adPlacements|adSlots|playerAds|adBreakHeartbeatParams|adSlotRenderer|adClientParams|shortsLockupViewModel|reelShelfRenderer|reelWatchEndpoint|miniGameCardViewModel)"|"TAB_SHORTS"|"\/playables/;
+  const MARKERS = /"(?:adPlacements|adSlots|playerAds|adBreakHeartbeatParams|adSlotRenderer|adClientParams|brandVideoShelfRenderer|brandVideoSingletonRenderer|primetimePromoRenderer|shortsLockupViewModel|reelShelfRenderer|reelWatchEndpoint|miniGameCardViewModel)"|"TAB_SHORTS"|"\/playables/;
+
+  // Rows and banners YouTube uses to promote Premium, films and brands.
+  const isPromo = (item) => !!(
+    item?.brandVideoShelfRenderer ||
+    item?.brandVideoSingletonRenderer ||
+    item?.primetimePromoRenderer
+  );
 
   const isAdItem = (item) =>
     !!item && typeof item === "object" && !!(
+      isPromo(item) ||
+      isPromo(item.richSectionRenderer?.content) ||
       item.adSlotRenderer ||
       item.richItemRenderer?.content?.adSlotRenderer ||
       item.command?.reelWatchEndpoint?.adClientParams?.isAd

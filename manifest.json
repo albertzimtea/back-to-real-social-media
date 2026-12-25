@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Back to real social media",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Blocks ads across the web. No Shorts, games or AI made videos on YouTube. No sponsor segments. No endless Reels on Instagram.",
   "minimum_chrome_version": "120",
   "permissions": ["declarativeNetRequest", "scripting", "storage"],

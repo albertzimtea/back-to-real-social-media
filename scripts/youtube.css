@@ -17,7 +17,11 @@ ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
 .ytp-ad-overlay-container,
 .ytp-ad-image-overlay,
 
-/* Pushes for YouTube Premium */
+/* Pushes for YouTube Premium, films and brands */
+ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer, ytd-brand-video-singleton-renderer, ytd-primetime-promo-renderer),
+ytd-brand-video-shelf-renderer,
+ytd-brand-video-singleton-renderer,
+ytd-primetime-promo-renderer,
 ytd-banner-promo-renderer,
 ytd-statement-banner-renderer,
 ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
