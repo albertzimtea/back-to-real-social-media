@@ -1,55 +1,128 @@
-const DEFAULTS = { enabled: true, paused: [], hideAi: true, hidden: [] };
+import { DEFAULTS, FEATURES } from "../settings.js";
+
 const $ = (id) => document.getElementById(id);
-const read = () => chrome.storage.local.get(DEFAULTS);
+const read = () => chrome.storage.local.get({ ...DEFAULTS, hidden: [], blocked: [] });
 const send = (type, data) => chrome.runtime.sendMessage({ type, ...data });
 
 let tab;
 let host = null;
 
-function render({ enabled, paused, hideAi, hidden }) {
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function icon(name, className) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#icon-${name}`);
+  svg.setAttribute("aria-hidden", "true");
+  if (className) svg.setAttribute("class", className);
+  svg.append(use);
+  return svg;
+}
+
+// A line that folds open. Only one is open at a time.
+function group(id, iconName, title) {
+  const details = el("details");
+  details.id = id;
+  details.name = "group";
+  const summary = el("summary");
+  const count = el("span", "count");
+  summary.append(icon(iconName), el("span", "title", title), count, icon("chevron", "chevron"));
+  details.append(summary);
+  $("groups").append(details);
+  return { details, count };
+}
+
+// One hidden video or blocked channel, with a button that brings it back.
+function item({ title, note, hint, image, action, run }) {
+  const row = el("li");
+  if (image) {
+    const img = el("img");
+    img.src = image;
+    img.alt = "";
+    row.append(img);
+  }
+  const text = el("span", "text");
+  text.title = hint ?? title;
+  text.append(el("span", "title", title));
+  if (note) text.append(el("span", "note", note));
+  const button = el("button", "", action);
+  button.setAttribute("aria-label", `${action} ${title}`);
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    await run();
+    render(await read());
+  });
+  row.append(text, button);
+  return row;
+}
+
+const sites = Object.entries(FEATURES).map(([name, { hosts, switches }]) => {
+  const { details, count } = group(name, name, name);
+  const inputs = Object.entries(switches).map(([key, title]) => {
+    const row = el("label", "row");
+    const input = el("input");
+    input.type = "checkbox";
+    input.id = key;
+    input.setAttribute("role", "switch");
+    input.addEventListener("change", () => apply({ [key]: input.checked }, hosts));
+    row.append(el("span", "title", title), input);
+    details.append(row);
+    return input;
+  });
+  return { details, count, inputs, hosts };
+});
+
+const lists = {
+  hidden: group("hidden", "hidden", "Hidden AI videos"),
+  blocked: group("blocked", "blocked", "Blocked channels"),
+};
+for (const list of Object.values(lists)) list.details.append((list.ul = el("ul")));
+
+function fill({ details, count, ul }, items, rows) {
+  details.hidden = !items.length;
+  count.textContent = items.length;
+  ul.replaceChildren(...rows.map(item));
+}
+
+function render(settings) {
+  const { enabled, paused, hidden, blocked } = settings;
   const on = !!host && enabled && !paused.includes(host);
   $("site").textContent = host ?? "This page";
   $("site-toggle").checked = on;
   $("site-toggle").disabled = !host || !enabled;
   $("site-note").textContent = !host ? "Nothing to block here" : on ? "Ads are blocked" : "Ads are showing";
   $("all-toggle").checked = enabled;
-  $("all-note").textContent = enabled ? "Blocking is on" : "Blocking is off";
 
-  $("ai-toggle").checked = hideAi;
-  $("ai-toggle").disabled = !enabled;
-  $("ai-note").textContent = !hideAi ? "Off" : hidden.length ? "Labelled as AI on YouTube" : "Nothing hidden yet";
-
-  $("hidden").hidden = !hideAi || !hidden.length;
-  $("hidden-list").replaceChildren(...hidden.slice(0, 5).map((video) => {
-    const row = document.createElement("li");
-    const text = document.createElement("span");
-    text.className = "text";
-    text.title = video.reason;
-    for (const [name, value] of [["title", video.title], ["note", video.channel]]) {
-      const line = document.createElement("span");
-      line.className = name;
-      line.textContent = value;
-      text.append(line);
+  for (const { count, inputs } of sites) {
+    for (const input of inputs) {
+      input.checked = settings[input.id];
+      input.disabled = !enabled;
     }
-    const show = document.createElement("button");
-    show.textContent = "Show";
-    show.setAttribute("aria-label", `Show ${video.title}`);
-    show.addEventListener("click", async () => {
-      show.disabled = true;
-      await send("allow", { id: video.id });
-      render(await read());
-    });
-    row.append(text, show);
-    return row;
-  }));
+    const active = enabled ? inputs.filter((input) => input.checked).length : 0;
+    count.textContent = active ? `${active} on` : "Off";
+  }
+
+  fill(lists.hidden, settings.hideAi ? hidden : [], hidden.slice(0, 4).map((video) => ({
+    title: video.title, note: video.channel, hint: video.reason,
+    image: `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`,
+    action: "Show", run: () => send("allow", { id: video.id }),
+  })));
+  fill(lists.blocked, settings.blockChannels ? blocked : [], blocked.map((channel) => ({
+    title: channel.name, action: "Unblock", run: () => send("unblock", { channel }),
+  })));
 }
 
-async function apply(change) {
+async function apply(change, hosts = [host]) {
   await chrome.storage.local.set(change);
   render(await read());
   const result = await send("sync");
   if (!result?.ok) return void ($("site-note").textContent = "That did not work. Try again.");
-  if (host) chrome.tabs.reload(tab.id);
+  if (host && hosts.includes(host)) chrome.tabs.reload(tab.id);
 }
 
 $("all-toggle").addEventListener("change", (e) => apply({ enabled: e.target.checked }));
@@ -58,13 +131,14 @@ $("site-toggle").addEventListener("change", async (e) => {
   apply({ paused: e.target.checked ? rest : [...rest, host] });
 });
 
-$("ai-toggle").addEventListener("change", (e) => apply({ hideAi: e.target.checked }));
-
-(async () => {
-  [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  try {
-    const url = new URL(tab.url);
-    if (/^https?:$/.test(url.protocol)) host = url.hostname.replace(/^www\./, "");
-  } catch {}
-  render(await read());
-})();
+[tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+try {
+  const url = new URL(tab.url);
+  if (/^https?:$/.test(url.protocol)) host = url.hostname.replace(/^www\./, "");
+} catch {}
+if (host && tab.favIconUrl) {
+  $("site-icon").addEventListener("load", () => { $("site-icon").hidden = false; $("site-globe").remove(); });
+  $("site-icon").src = tab.favIconUrl;
+}
+for (const { details, hosts } of sites) details.open = hosts.includes(host);
+render(await read());

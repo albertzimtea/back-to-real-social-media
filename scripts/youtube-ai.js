@@ -2,12 +2,7 @@
 // 1. The title or channel says so.
 // 2. YouTube's own "AI" label, which creators have to set, says so.
 (() => {
-  const TILES = [
-    'ytd-browse[page-subtype="home"] ytd-rich-item-renderer',
-    "ytd-search ytd-video-renderer",
-    "ytd-watch-next-secondary-results-renderer yt-lockup-view-model",
-    "ytd-watch-next-secondary-results-renderer ytd-compact-video-renderer",
-  ].join(",");
+  const { all, read } = globalThis.noAdsTiles;
   const AT_ONCE = 6;
 
   // Only wording that says the video is AI made. AI stays in capitals: "ai" is a word in other languages.
@@ -26,16 +21,6 @@
   const queue = [];
   let running = 0;
   let restUntil = 0;
-
-  function read(tile) {
-    const href = tile.querySelector('a[href*="/watch?"]')?.getAttribute("href") ?? "";
-    const id = /[?&]v=([\w-]{11})/.exec(href)?.[1];
-    if (!id) return null;
-    const heading = tile.querySelector("#video-title") ?? tile.querySelector("h3");
-    const title = (heading?.getAttribute("title") || heading?.textContent || "").trim();
-    const channel = (tile.querySelector('ytd-channel-name, [class*="MetadataRow"]')?.innerText ?? "").trim().split("\n")[0];
-    return title ? { id, title: title.slice(0, 200), channel: channel.slice(0, 100) } : null;
-  }
 
   const saysAi = ({ title }) => SAYS_AI.some((rule) => rule.test(title)) && !ABOUT_AI.test(title);
 
@@ -86,7 +71,7 @@
 
   function paint() {
     const unknown = [];
-    for (const tile of document.querySelectorAll(TILES)) {
+    for (const tile of all()) {
       const video = read(tile);
       // YouTube reuses tiles for new videos, so decide again every time.
       tile.toggleAttribute("data-no-ads-ai", !!video && answers.get(video.id) === true);

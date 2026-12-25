@@ -1,0 +1,4 @@
+/* Videos judged to be AI made */
+[data-no-ads-ai] {
+  display: none !important;
+}

@@ -1,0 +1,35 @@
+[data-no-ads-blocked] { display: none !important; }
+
+.no-ads-block {
+  position: absolute;
+  right: 4px;
+  top: 100%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--yt-spec-base-background, #fff);
+  color: var(--yt-spec-text-primary, #0f0f0f);
+  opacity: 0;
+  cursor: pointer;
+}
+.no-ads-block::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: currentColor;
+  opacity: 0.08;
+}
+.no-ads-block:hover::before { opacity: 0.16; }
+.no-ads-block svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+[data-no-ads-tile]:hover .no-ads-block,
+.no-ads-block:focus-visible { opacity: 1; }
+.no-ads-block:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Next to a video the menu sits at the bottom, so go beside it */
+ytd-watch-next-secondary-results-renderer .no-ads-block { top: 4px; right: 100%; }

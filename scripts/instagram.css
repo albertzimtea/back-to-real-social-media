@@ -2,9 +2,6 @@
 a[href="/reels/"],
 
 /* Suggested Reels from people you do not follow, marked by the page script */
-[data-no-ads-reel],
-
-/* Sponsored posts link out through Facebook's ad redirect */
-article:has(a[href*="/ads/ig_redirect"]) {
+[data-no-ads-reel] {
   display: none !important;
 }

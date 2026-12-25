@@ -1,6 +1,8 @@
 // Runs inside YouTube's page before its own code. Takes ads, Shorts and
 // Playables (games) out of the data YouTube loads, so they are never drawn.
 (() => {
+  const keepShorts = !!window.__noAdsKeepShorts;
+  delete window.__noAdsKeepShorts;
   const PLAYER_KEYS = ["adPlacements", "adSlots", "playerAds", "adBreakHeartbeatParams"];
   const MARKERS = /"(?:adPlacements|adSlots|playerAds|adBreakHeartbeatParams|adSlotRenderer|adClientParams|shortsLockupViewModel|reelShelfRenderer|reelWatchEndpoint|miniGameCardViewModel)"|"TAB_SHORTS"|"\/playables/;
 
@@ -24,7 +26,7 @@
 
   // A whole shelf of them, or their link in the side menu.
   const isUnwanted = (item) => {
-    if (!item || typeof item !== "object") return false;
+    if (keepShorts || !item || typeof item !== "object") return false;
     if (isShortOrGame(item) || item.reelShelfRenderer) return true;
     const shelf = item.gridShelfViewModel ?? item.richSectionRenderer?.content?.richShelfRenderer;
     if (shelf?.contents?.some?.(isShortOrGame)) return true;

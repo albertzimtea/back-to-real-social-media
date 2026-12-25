@@ -1,0 +1,8 @@
+/* The "For you" tab, marked by the script */
+[data-no-ads-foryou],
+[role="presentation"]:has(> [data-no-ads-foryou]),
+
+/* X: "Who to follow" next to the timeline */
+[data-testid="sidebarColumn"] div:has(> aside [data-testid="UserCell"]) {
+  display: none !important;
+}

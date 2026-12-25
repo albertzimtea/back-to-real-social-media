@@ -2,6 +2,11 @@
 
 No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium browsers. It blocks ads across the web, with extra care for social media.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/popup-dark.png">
+  <img src="docs/popup-light.png" alt="The popup on youtube.com, with a switch for each YouTube feature and the other sites folded below">
+</picture>
+
 ## What it does
 
 **Every website**
@@ -11,18 +16,25 @@ No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium 
 **YouTube**
 
 * Removes video ads and sponsored tiles
+* Skips sponsor segments inside videos, with an Undo button
 * Removes Shorts and Playables (games)
 * Hides AI made videos, using the AI label YouTube makes creators set
+* Adds a button to every video that blocks the whole channel
+* Turns off autoplay
 * Shows 4 larger videos per row on the home feed
 
 **Instagram on desktop**
 
-* Removes the endless Reels feed. Videos from people you follow stay in your home feed, and clicking one opens just that video
-* Hides suggested Reels from people you do not follow in your home feed
-* Reels in Explore stay, and clicking one opens just that video
+* Opens on the people you follow instead of "For you"
+* Removes the endless Reels feed. Clicking a Reel opens just that video, also in Explore
 * Hides sponsored posts
 
-The popup has a switch for the current site, all sites and AI videos.
+**X**
+
+* Opens on the people you follow instead of "For you" and hides "Who to follow"
+* Hides promoted posts
+
+Every feature has its own switch in the popup. You can also pause the extension on one site or everywhere.
 
 ## Install
 
@@ -42,10 +54,14 @@ No key, no account and no model. It checks videos on the home feed, in search an
 
 It cannot look at a thumbnail and tell. An AI video that nobody labelled still shows. The popup lists what was hidden, and "Show" brings a video back for good. Channels you open and your subscriptions page are left alone.
 
+## Skipping sponsors
+
+The times come from [SponsorBlock](https://sponsor.ajay.app), a free database filled in by viewers. The extension sends the first 4 characters of a scrambled video id and gets back a list of many videos, so SponsorBlock never learns which one you watch. If nobody has marked a video yet, its sponsor plays.
+
 ## What it cannot do
 
 * YouTube can hold back a video for about as long as its opening ad would have run. You get a short wait instead of the ad.
-* Ads inside Twitch streams, sponsored posts on Facebook and sponsor segments read out by creators still show.
+* Ads inside Twitch streams and sponsored posts on Facebook still show.
 * The AI filter only works on YouTube for now.
 * YouTube and Instagram change often, so parts of this will break now and then.
 
@@ -54,17 +70,19 @@ It cannot look at a thumbnail and tell. An AI video that nobody labelled still s
 | File | Job |
 | --- | --- |
 | `background.js` | Turns everything on or off to match the popup |
-| `ai.js` | Remembers which videos are AI made |
+| `settings.js` | Every switch and what is on from the start |
+| `ai.js`, `channels.js`, `sponsors.js` | Remember AI videos and blocked channels, look up sponsor times |
+| `popup/` | The popup |
 | `rules/ads.json` | Ad servers that never get to load, built by `tools/build-rules.mjs` |
-| `scripts/hide.css` | Hides empty ad boxes and sponsored items on other sites |
-| `scripts/youtube-data.js` | Takes ads, Shorts and games out of YouTube's data before the page reads it |
-| `scripts/youtube-page.js` | Safety net: mutes and skips a video ad that still starts |
-| `scripts/youtube-ai.js` | Finds and hides AI made videos |
-| `scripts/instagram-page.js`, `scripts/instagram.css` | Everything for Instagram |
-| `scripts/youtube.css` | Hides what is left and sets 4 videos per row |
+| `scripts/hide.css` | Hides empty ad boxes and sponsored posts |
+| `scripts/youtube-*` | One file per YouTube feature |
+| `scripts/instagram-*` | Removes the endless Reels feed |
+| `scripts/following.*` | Opens Instagram and X on the people you follow |
 
 To block another ad server, add it to `tools/build-rules.mjs`, then run `node tools/build-rules.mjs`.
 
 ## License
 
 MIT
+
+Sponsor times are SponsorBlock data, used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

@@ -42,6 +42,9 @@ shreddit-comment-tree-ad,
 .s-result-item.AdHolder,
 [data-component-type="sp-sponsored-result"],
 
+/* Instagram: sponsored posts link out through Facebook's ad redirect */
+article:has(a[href*="/ads/ig_redirect"]),
+
 /* X: promoted posts sit inside a tracking wrapper, normal posts do not */
 [data-testid="cellInnerDiv"]:has([data-testid="placementTracking"] article) {
   display: none !important;

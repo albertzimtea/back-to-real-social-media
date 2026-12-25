@@ -3,33 +3,54 @@
 <meta charset="utf-8">
 <title>Back to real social media</title>
 <link rel="stylesheet" href="popup.css">
+
+<svg class="icons" aria-hidden="true">
+  <symbol id="icon-YouTube" viewBox="0 0 16 16">
+    <rect x="0" y="2" width="16" height="12" rx="4" fill="#f03"/>
+    <path d="M6.5 5.5v5l4-2.5z" fill="#fff"/>
+  </symbol>
+  <linearGradient id="ig" x1="2" y1="15" x2="14" y2="1" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#ffb13d"/><stop offset=".45" stop-color="#f0325a"/><stop offset="1" stop-color="#a033e0"/>
+  </linearGradient>
+  <symbol id="icon-Instagram" viewBox="0 0 16 16">
+    <rect x="0" y="0" width="16" height="16" rx="4.5" fill="url(#ig)"/>
+    <rect x="3.5" y="3.5" width="9" height="9" rx="2.75" fill="none" stroke="#fff" stroke-width="1.1"/>
+    <circle cx="8" cy="8" r="2.1" fill="none" stroke="#fff" stroke-width="1.1"/>
+    <circle cx="10.7" cy="5.3" r=".7" fill="#fff"/>
+  </symbol>
+  <symbol id="icon-X" viewBox="-2 -2 28 28">
+    <path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/>
+  </symbol>
+  <symbol id="icon-hidden" viewBox="0 0 16 16">
+    <path fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M6.2 3.7A6.4 6.4 0 0 1 8 3.5c4 0 6 4.5 6 4.5a10 10 0 0 1-1.7 2.3M4.2 4.9A9.6 9.6 0 0 0 2 8s2 4.5 6 4.5a6 6 0 0 0 3-.8M6.7 6.7a1.8 1.8 0 0 0 2.6 2.6M2.5 2.5l11 11"/>
+  </symbol>
+  <symbol id="icon-blocked" viewBox="0 0 16 16">
+    <path fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" d="M8 2.25a5.75 5.75 0 1 0 0 11.5 5.75 5.75 0 0 0 0-11.5ZM3.95 3.95l8.1 8.1"/>
+  </symbol>
+  <symbol id="icon-site" viewBox="0 0 16 16">
+    <path fill="none" stroke="currentColor" stroke-width="1.25" d="M8 2.25a5.75 5.75 0 1 0 0 11.5 5.75 5.75 0 0 0 0-11.5ZM2.5 8h11M8 2.25c3.2 3.4 3.2 8.1 0 11.5-3.2-3.4-3.2-8.1 0-11.5Z"/>
+  </symbol>
+  <symbol id="icon-chevron" viewBox="0 0 16 16">
+    <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m6.5 4.5 3.5 3.5-3.5 3.5"/>
+  </symbol>
+</svg>
+
 <main>
-  <label class="row">
+  <label id="here">
+    <span class="mark"><img id="site-icon" alt="" hidden><svg id="site-globe"><use href="#icon-site"/></svg></span>
     <span class="text">
       <span class="title" id="site"></span>
-      <span class="note" id="site-note"></span>
+      <span class="note" id="site-note" role="status"></span>
     </span>
     <input type="checkbox" role="switch" id="site-toggle">
   </label>
-  <label class="row">
-    <span class="text">
-      <span class="title">All sites</span>
-      <span class="note" id="all-note"></span>
-    </span>
+
+  <div id="groups"></div>
+
+  <label class="row" id="everywhere">
+    <span class="title">All sites</span>
     <input type="checkbox" role="switch" id="all-toggle">
   </label>
-  <label class="row">
-    <span class="text">
-      <span class="title">Hide AI videos</span>
-      <span class="note" id="ai-note"></span>
-    </span>
-    <input type="checkbox" role="switch" id="ai-toggle">
-  </label>
-
-  <section id="hidden" hidden>
-    <h2 class="note">Recently hidden</h2>
-    <ul id="hidden-list"></ul>
-  </section>
 </main>
-<script src="popup.js"></script>
+<script type="module" src="popup.js"></script>
 </html>

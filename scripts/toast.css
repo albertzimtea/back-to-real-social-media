@@ -1,0 +1,27 @@
+.no-ads-toast {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: #212121;
+  color: #fff;
+  font: 500 14px/20px Roboto, Arial, sans-serif;
+}
+.html5-video-player .no-ads-toast { position: absolute; bottom: 80px; }
+.no-ads-toast button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.14);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.no-ads-toast button:hover { background: rgb(255 255 255 / 0.22); }
+.no-ads-toast button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
