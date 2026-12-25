@@ -1,5 +1,9 @@
 import { DEFAULTS, FEATURES } from "../settings.js";
 
+// Newer files in the folder than the ones running? Then restart on those.
+const files = await (await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" })).json();
+if (files.version !== chrome.runtime.getManifest().version) chrome.runtime.reload();
+
 const $ = (id) => document.getElementById(id);
 const read = () => chrome.storage.local.get({ ...DEFAULTS, hidden: [], blocked: [] });
 const send = (type, data) => chrome.runtime.sendMessage({ type, ...data });

@@ -43,7 +43,7 @@ Every feature has its own switch in the popup. You can also pause the extension 
 3. Choose "Load unpacked" and pick the folder.
 4. Reload any tabs that were already open.
 
-Keep the folder where it is, the browser reads the extension from there. It does not update by itself: pull the latest version, then press reload on the extension.
+Keep the folder where it is, the browser reads the extension from there. To update, pull the latest version and open the popup once. The extension restarts itself on the new files.
 
 ## Hiding AI videos
 
