@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>No Ads</title>
+<link rel="stylesheet" href="popup.css">
+<main>
+  <label class="row">
+    <span class="text">
+      <span class="title" id="site"></span>
+      <span class="note" id="site-note"></span>
+    </span>
+    <input type="checkbox" role="switch" id="site-toggle">
+  </label>
+  <label class="row">
+    <span class="text">
+      <span class="title">All sites</span>
+      <span class="note" id="all-note"></span>
+    </span>
+    <input type="checkbox" role="switch" id="all-toggle">
+  </label>
+  <label class="row">
+    <span class="text">
+      <span class="title">Hide AI videos</span>
+      <span class="note" id="ai-note"></span>
+    </span>
+    <input type="checkbox" role="switch" id="ai-toggle">
+  </label>
+
+  <form id="key-form" hidden>
+    <label class="note" for="key">Your Claude API key</label>
+    <div class="field">
+      <input type="password" id="key" autocomplete="off" spellcheck="false" placeholder="sk-ant-">
+      <button type="submit">Save</button>
+    </div>
+    <p class="note wrap" id="key-note">Thumbnails, titles and channel names from your feed are sent to Claude. <a href="https://platform.claude.com/settings/keys" target="_blank">Get a key</a></p>
+  </form>
+
+  <section id="hidden" hidden>
+    <h2 class="note">Recently hidden</h2>
+    <ul id="hidden-list"></ul>
+  </section>
+</main>
+<script src="popup.js"></script>
+</html>

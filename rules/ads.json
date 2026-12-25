@@ -1,0 +1,397 @@
+[
+ {
+  "id": 1,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "requestDomains": [
+    "1rx.io",
+    "2mdn.net",
+    "33across.com",
+    "360yield.com",
+    "3lift.com",
+    "adblade.com",
+    "adbutler.com",
+    "adcash.com",
+    "adcolony.com",
+    "adform.net",
+    "adformdsp.net",
+    "adhese.com",
+    "adition.com",
+    "adkernel.com",
+    "admob.com",
+    "adnxs-simple.com",
+    "adnxs.com",
+    "adroll.com",
+    "ads-twitter.com",
+    "ads.linkedin.com",
+    "ads.pinterest.com",
+    "ads.reddit.com",
+    "ads.tiktok.com",
+    "ads.yahoo.com",
+    "adsafeprotected.com",
+    "adservice.google.com",
+    "adskeeper.com",
+    "adsninja.ca",
+    "adsrvr.org",
+    "adsterra.com",
+    "adsystem.amazon.com",
+    "adtech.de",
+    "adtelligent.com",
+    "adthrive.com",
+    "advertising.com",
+    "adzerk.net",
+    "amazon-adsystem.com",
+    "an.yandex.ru",
+    "aniview.com",
+    "applovin.com",
+    "bat.bing.com",
+    "betweendigital.com",
+    "bidswitch.net",
+    "bidvertiser.com",
+    "buysellads.com",
+    "buysellads.net",
+    "carbonads.com",
+    "carbonads.net",
+    "casalemedia.com",
+    "celtra.com",
+    "clickadu.com",
+    "connatix.com",
+    "content-ad.net",
+    "contextweb.com",
+    "criteo.com",
+    "criteo.net",
+    "dianomi.com",
+    "districtm.ca",
+    "districtm.io",
+    "doubleclick.net",
+    "doubleverify.com",
+    "emxdgt.com",
+    "ethicalads.io",
+    "exdynsrv.com",
+    "exoclick.com",
+    "exosrv.com",
+    "ezodn.com",
+    "ezoic.net",
+    "ezojs.com",
+    "flashtalking.com",
+    "freestar.com",
+    "freestar.io",
+    "freewheel.tv",
+    "fwmrm.net",
+    "gemini.yahoo.com",
+    "googleadservices.com",
+    "googlesyndication.com",
+    "googletagservices.com",
+    "gumgum.com",
+    "hilltopads.net",
+    "improvedigital.com",
+    "indexww.com",
+    "infolinks.com",
+    "inmobi.com",
+    "inner-active.mobi",
+    "innovid.com",
+    "intergi.com",
+    "juicyads.com",
+    "justpremium.com",
+    "kargo.com",
+    "kevel.co",
+    "ligatus.com",
+    "lijit.com",
+    "lkqd.net",
+    "loopme.me",
+    "media.net",
+    "mediavine.com",
+    "mgid.com",
+    "moatads.com",
+    "mopub.com",
+    "nativo.com",
+    "nitropay.com",
+    "ntv.io",
+    "ogury.com",
+    "ogury.io",
+    "onclickads.net",
+    "onclkds.com",
+    "onetag-sys.com",
+    "onomagic.com",
+    "openx.net",
+    "outbrain.com",
+    "outbrainimg.com",
+    "playwire.com",
+    "plista.com",
+    "popads.net",
+    "popcash.net",
+    "popmyads.com",
+    "postrelease.com",
+    "primis.tech",
+    "propellerads.com",
+    "propellerclick.com",
+    "pub.network",
+    "pubmatic.com",
+    "raptive.com",
+    "revcontent.com",
+    "rhythmone.com",
+    "richaudience.com",
+    "rubiconproject.com",
+    "sascdn.com",
+    "seedtag.com",
+    "servedby-buysellads.com",
+    "servedbyadbutler.com",
+    "serving-sys.com",
+    "sharethrough.com",
+    "smaato.net",
+    "smartadserver.com",
+    "smartclip.net",
+    "snigelweb.com",
+    "sovrn.com",
+    "spotx.tv",
+    "spotxchange.com",
+    "springserve.com",
+    "startappservice.com",
+    "stroeerdigitalgroup.de",
+    "taboola.com",
+    "taboolasyndication.com",
+    "teads.tv",
+    "trafficjunky.com",
+    "trafficjunky.net",
+    "tremorhub.com",
+    "triplelift.com",
+    "undertone.com",
+    "unityads.unity3d.com",
+    "unrulymedia.com",
+    "venatusmedia.com",
+    "vidazoo.com",
+    "vidoomy.com",
+    "vungle.com",
+    "yandexadexchange.net",
+    "yieldlab.net",
+    "yieldlove.com",
+    "yieldmo.com",
+    "zergnet.com"
+   ],
+   "domainType": "thirdParty",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 2,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/pagead/",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 3,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/api/stats/ads",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 4,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||youtube.com/get_midroll_",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 5,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||google.com/pagead/",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 6,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||google.com/adsense/",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 7,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||google.com/afs/ads",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 8,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||bing.com/aclick",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 9,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||reddit.com/api/v2/ads",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ },
+ {
+  "id": 10,
+  "priority": 1,
+  "action": {
+   "type": "block"
+  },
+  "condition": {
+   "urlFilter": "||redditstatic.com/ads/",
+   "resourceTypes": [
+    "sub_frame",
+    "script",
+    "image",
+    "stylesheet",
+    "font",
+    "object",
+    "xmlhttprequest",
+    "ping",
+    "media",
+    "websocket",
+    "other"
+   ]
+  }
+ }
+]

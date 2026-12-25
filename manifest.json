@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "No Ads",
+  "version": "1.2.0",
+  "description": "Blocks ads across the web. On YouTube it also hides Shorts, games and AI made videos.",
+  "minimum_chrome_version": "120",
+  "permissions": ["declarativeNetRequest", "scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": {
+    "default_title": "No Ads",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/on-16.png", "32": "icons/on-32.png" }
+  },
+  "icons": { "16": "icons/on-16.png", "32": "icons/on-32.png", "48": "icons/on-48.png", "128": "icons/on-128.png" },
+  "declarative_net_request": {
+    "rule_resources": [{ "id": "ads", "enabled": true, "path": "rules/ads.json" }]
+  }
+}

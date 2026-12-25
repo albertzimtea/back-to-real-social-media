@@ -1,0 +1,48 @@
+/* Empty ad boxes and sponsored items, on every site. */
+
+/* Common ad networks */
+ins.adsbygoogle,
+[id^="google_ads_iframe"],
+[id^="div-gpt-ad"],
+[id^="gpt-ad-"],
+iframe[src*="doubleclick.net"],
+iframe[src*="googlesyndication.com"],
+amp-ad,
+amp-embed[type="taboola"],
+[id^="taboola-"],
+.trc_related_container,
+.OUTBRAIN,
+.ob-widget,
+[id^="carbonads"],
+#carbon-ads,
+.adthrive-ad,
+.mv-ad-box,
+.ezoic-ad,
+[id^="ezoic-pub-ad"],
+[id^="bsa-zone_"],
+
+/* Google search */
+#tads,
+#tadsb,
+#bottomads,
+[data-text-ad],
+.commercial-unit-desktop-top,
+.commercial-unit-desktop-rhs,
+
+/* Bing and DuckDuckGo */
+#b_results > li.b_ad,
+li[data-layout="ad"],
+
+/* Reddit */
+shreddit-ad-post,
+shreddit-comments-page-ad,
+shreddit-comment-tree-ad,
+
+/* Amazon */
+.s-result-item.AdHolder,
+[data-component-type="sp-sponsored-result"],
+
+/* X: promoted posts sit inside a tracking wrapper, normal posts do not */
+[data-testid="cellInnerDiv"]:has([data-testid="placementTracking"] article) {
+  display: none !important;
+}

@@ -1,0 +1,54 @@
+/* Sponsored tiles and banners. The data script removes most of these first. */
+ytd-ad-slot-renderer,
+ytd-in-feed-ad-layout-renderer,
+ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+ytd-reel-video-renderer:has(ytd-ad-slot-renderer),
+ytm-rich-item-renderer:has(ad-slot-renderer),
+ad-slot-renderer,
+#masthead-ad,
+#player-ads,
+ytd-display-ad-renderer,
+ytd-promoted-video-renderer,
+ytd-promoted-sparkles-web-renderer,
+ytd-companion-slot-renderer,
+ytd-action-companion-ad-renderer,
+ytd-player-legacy-desktop-watch-ads-renderer,
+ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+.ytp-ad-overlay-container,
+.ytp-ad-image-overlay,
+
+/* Pushes for YouTube Premium */
+ytd-banner-promo-renderer,
+ytd-statement-banner-renderer,
+ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
+ytd-mealbar-promo-renderer,
+ytmusic-mealbar-promo-renderer {
+  display: none !important;
+}
+
+/* Shorts and Playables. The data script removes most of these first. */
+ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+ytd-rich-section-renderer:has(mini-game-card-view-model, a[href^="/playables"]),
+ytd-reel-shelf-renderer,
+grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+ytd-rich-item-renderer:has(ytm-shorts-lockup-view-model, mini-game-card-view-model),
+ytd-video-renderer:has(a[href^="/shorts/"]),
+ytd-guide-entry-renderer:has(a[title="Shorts"], a[href^="/playables"]),
+ytd-mini-guide-entry-renderer:has(a[title="Shorts"], a[href^="/playables"]),
+yt-tab-shape[tab-title="Shorts"] {
+  display: none !important;
+}
+
+/* Four videos per row on the home feed. Narrow windows keep YouTube's own count. */
+@media (min-width: 1200px) {
+  ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+    --ytd-rich-grid-items-per-row: 4 !important;
+    --ytd-rich-grid-item-max-width: none !important;
+    --ytd-rich-grid-content-max-width: none !important;
+  }
+}
+
+/* Videos judged to be AI made */
+[data-no-ads-ai] {
+  display: none !important;
+}
