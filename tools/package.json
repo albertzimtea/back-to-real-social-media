@@ -1,7 +1,0 @@
-{
-  "name": "no-ads-tools",
-  "private": true,
-  "type": "module",
-  "scripts": { "build": "node build-rules.mjs && node build-claude.mjs" },
-  "dependencies": { "@anthropic-ai/sdk": "1.25.0", "esbuild": "0.28.2" }
-}

@@ -1,14 +1,14 @@
 // One source of truth: storage holds the settings, sync() makes the browser match them.
-import { allow, checkKey, judge, retryNow } from "./ai.js";
+import { allow, learn, lookup } from "./ai.js";
 
-const DEFAULTS = { enabled: true, paused: [], aiOn: false, aiKey: "" };
+const DEFAULTS = { enabled: true, paused: [], hideAi: true };
 const YOUTUBE = ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"];
 
 const isIp = (host) => /^[\d.]+$/.test(host) || host.includes(":");
 const toPattern = (host) => (isIp(host) ? `*://${host}/*` : `*://*.${host}/*`);
 
 async function sync() {
-  const { enabled, paused, aiOn, aiKey } = await chrome.storage.local.get(DEFAULTS);
+  const { enabled, paused, hideAi } = await chrome.storage.local.get(DEFAULTS);
 
   // Network rules on or off.
   await chrome.declarativeNetRequest.updateEnabledRulesets(
@@ -39,7 +39,7 @@ async function sync() {
       // Runs inside the page itself, before YouTube's own code reads its data.
       { ...base, ...skip, id: "yt-data", matches: YOUTUBE, js: ["scripts/youtube-data.js"], world: "MAIN" },
       { ...base, ...skip, id: "yt-page", matches: YOUTUBE, js: ["scripts/youtube-page.js"], css: ["scripts/youtube.css"] },
-      ...(aiOn && aiKey
+      ...(hideAi
         ? [{ ...base, ...skip, id: "yt-ai", allFrames: false, matches: ["*://www.youtube.com/*"], js: ["scripts/youtube-ai.js"] }]
         : []),
     ]);
@@ -53,25 +53,17 @@ async function sync() {
 let queue = Promise.resolve();
 const queueSync = () => (queue = queue.then(sync, sync));
 
-chrome.runtime.onInstalled.addListener(queueSync);
+chrome.runtime.onInstalled.addListener(async () => {
+  // Left over from version 1.2, which asked Claude and needed a key.
+  await chrome.storage.local.remove(["aiKey", "aiOn", "aiError", "usage"]);
+  await queueSync();
+});
 chrome.runtime.onStartup.addListener(queueSync);
 
-// The key stays with the extension's own pages. Scripts on websites cannot read it.
-chrome.storage.local.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
-
 const actions = {
-  sync: async () => {
-    retryNow();
-    await queueSync();
-  },
-  // Only a key that works is saved.
-  key: async ({ key }) => {
-    const problem = await checkKey(key);
-    if (problem) return { ok: false, problem };
-    await chrome.storage.local.set({ aiKey: key, aiOn: true, aiError: "" });
-    await actions.sync();
-  },
-  judge: ({ videos }) => judge(videos),
+  sync: queueSync,
+  lookup: ({ ids }) => lookup(ids),
+  learn: ({ videos }) => learn(videos),
   allow: async ({ id }) => {
     await allow(id);
     for (const tab of await chrome.tabs.query({ url: "*://www.youtube.com/*" })) {
@@ -79,7 +71,7 @@ const actions = {
     }
   },
 };
-const FROM_PAGES = ["judge"]; // everything else must come from the popup
+const FROM_PAGES = ["lookup", "learn"]; // everything else must come from the popup
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   const fromPopup = sender.url?.startsWith(chrome.runtime.getURL(""));

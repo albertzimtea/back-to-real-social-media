@@ -8,7 +8,7 @@ A small extension for Dia, Chrome and other Chromium browsers. It blocks ads acr
 * Removes video ads and sponsored tiles on YouTube
 * Removes Shorts and Playables (games) on YouTube
 * Shows 4 larger videos per row on the YouTube home feed
-* Hides AI made videos, judged by Claude from the thumbnail, title and channel (optional, off by default)
+* Hides AI made videos, using the AI label YouTube makes creators set
 
 The popup has a switch for the current site, all sites and AI videos.
 
@@ -23,13 +23,12 @@ Keep the folder where it is, the browser reads the extension from there. It does
 
 ## Hiding AI videos
 
-Open the popup, switch on "Hide AI videos" and paste your own [Claude API key](https://platform.claude.com/settings/keys).
+No key, no account and no model. It checks videos on the home feed, in search and next to a video, in two steps:
 
-* It checks videos on the home feed, in search and next to a video. Channels you open and your subscriptions page are left alone.
-* The thumbnail, title and channel name of those videos are sent to Anthropic. Nothing else is.
-* The key is stored unencrypted in this browser's extension storage. Websites cannot read it.
-* It uses Claude Haiku 5.5 and is billed to your key. Each video is judged once, up to 2,000 new videos a day.
-* It will make mistakes. The popup lists what was hidden, and "Show" brings a video back for good.
+1. The title says it is AI made, for example "AI cover" or "Made with AI". Tutorials and news about AI stay.
+2. YouTube's own label, "Content was made with AI", is on the video. This asks YouTube for under 1 KB per video, without your cookies.
+
+It cannot look at a thumbnail and tell. An AI video that nobody labelled still shows. The popup lists what was hidden, and "Show" brings a video back for good. Channels you open and your subscriptions page are left alone.
 
 ## What it cannot do
 
@@ -42,17 +41,16 @@ Open the popup, switch on "Hide AI videos" and paste your own [Claude API key](h
 | File | Job |
 | --- | --- |
 | `background.js` | Turns everything on or off to match the popup |
-| `ai.js` | Asks Claude about videos and remembers the answers |
+| `ai.js` | Remembers which videos are AI made |
 | `rules/ads.json` | Ad servers that never get to load, built by `tools/build-rules.mjs` |
 | `scripts/hide.css` | Hides empty ad boxes and sponsored items on other sites |
 | `scripts/youtube-data.js` | Takes ads, Shorts and games out of YouTube's data before the page reads it |
 | `scripts/youtube-page.js` | Safety net: mutes and skips a video ad that still starts |
-| `scripts/youtube-ai.js` | Hides videos judged to be AI made |
+| `scripts/youtube-ai.js` | Finds and hides AI made videos |
 | `scripts/youtube.css` | Hides what is left and sets 4 videos per row |
-| `vendor/anthropic.js` | Anthropic's official library, bundled by `tools/build-claude.mjs` |
 
-To block another ad server, add it to `tools/build-rules.mjs`, then run `npm install` and `npm run build` inside `tools`.
+To block another ad server, add it to `tools/build-rules.mjs`, then run `node tools/build-rules.mjs`.
 
 ## License
 
-MIT. The bundled libraries keep their own licenses, see `vendor/LICENSES.txt`.
+MIT

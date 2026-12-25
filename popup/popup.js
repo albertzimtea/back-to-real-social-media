@@ -1,13 +1,12 @@
-const DEFAULTS = { enabled: true, paused: [], aiOn: false, aiKey: "", aiError: "", hidden: [] };
+const DEFAULTS = { enabled: true, paused: [], hideAi: true, hidden: [] };
 const $ = (id) => document.getElementById(id);
 const read = () => chrome.storage.local.get(DEFAULTS);
 const send = (type, data) => chrome.runtime.sendMessage({ type, ...data });
 
 let tab;
 let host = null;
-let askingForKey = false;
 
-function render({ enabled, paused, aiOn, aiKey, aiError, hidden }) {
+function render({ enabled, paused, hideAi, hidden }) {
   const on = !!host && enabled && !paused.includes(host);
   $("site").textContent = host ?? "This page";
   $("site-toggle").checked = on;
@@ -16,15 +15,11 @@ function render({ enabled, paused, aiOn, aiKey, aiError, hidden }) {
   $("all-toggle").checked = enabled;
   $("all-note").textContent = enabled ? "Blocking is on" : "Blocking is off";
 
-  const aiActive = aiOn && !!aiKey;
-  $("ai-toggle").checked = aiActive || askingForKey;
+  $("ai-toggle").checked = hideAi;
   $("ai-toggle").disabled = !enabled;
-  $("ai-note").textContent = askingForKey ? "Needs a Claude API key"
-    : !aiActive ? "Off"
-    : aiError || (hidden.length ? "Claude checks your YouTube feed" : "Nothing hidden yet");
-  $("key-form").hidden = !askingForKey;
+  $("ai-note").textContent = !hideAi ? "Off" : hidden.length ? "Labelled as AI on YouTube" : "Nothing hidden yet";
 
-  $("hidden").hidden = !aiActive || !hidden.length;
+  $("hidden").hidden = !hideAi || !hidden.length;
   $("hidden-list").replaceChildren(...hidden.slice(0, 5).map((video) => {
     const row = document.createElement("li");
     const text = document.createElement("span");
@@ -63,34 +58,7 @@ $("site-toggle").addEventListener("change", async (e) => {
   apply({ paused: e.target.checked ? rest : [...rest, host] });
 });
 
-$("ai-toggle").addEventListener("change", async (e) => {
-  const state = await read();
-  askingForKey = e.target.checked && !state.aiKey;
-  if (askingForKey) {
-    render(state);
-    $("key").focus();
-  } else if (state.aiKey) {
-    apply({ aiOn: e.target.checked });
-  } else {
-    render(state);
-  }
-});
-
-$("key-form").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const key = $("key").value.trim();
-  if (!key) return;
-  const button = e.target.querySelector("button");
-  button.disabled = true;
-  $("key-note").textContent = "Checking the key.";
-  const result = await send("key", { key });
-  button.disabled = false;
-  if (!result?.ok) return void ($("key-note").textContent = result?.problem ?? "That did not work. Try again.");
-  $("key").value = "";
-  askingForKey = false;
-  render(await read());
-  if (host === "youtube.com") chrome.tabs.reload(tab.id);
-});
+$("ai-toggle").addEventListener("change", (e) => apply({ hideAi: e.target.checked }));
 
 (async () => {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

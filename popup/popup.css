@@ -54,22 +54,7 @@ input[type="checkbox"]:checked::after { transform: translateX(16px); }
 input:disabled { opacity: 0.4; }
 input:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
 [hidden] { display: none !important; }
-form, section { padding: 4px 12px 12px; }
-.wrap { white-space: normal; margin-top: 8px; }
-a { color: inherit; }
-.field { display: flex; gap: 8px; margin-top: 4px; }
-#key {
-  flex: 1;
-  min-width: 0;
-  height: 36px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: rgb(var(--ink) / 0.06);
-  color: inherit;
-  font: inherit;
-}
-#key::placeholder { color: rgb(var(--ink) / 0.62); }
+section { padding: 4px 12px 12px; }
 button {
   flex: none;
   border: 0;
@@ -82,8 +67,6 @@ button {
 button:hover { background: rgb(var(--ink) / 0.1); }
 button:disabled { opacity: 0.4; }
 button:focus-visible { outline: 2px solid rgb(var(--ink)); outline-offset: 2px; }
-form button { height: 36px; padding: 0 16px; background: rgb(var(--ink)); color: var(--ground); }
-form button:hover { background: rgb(var(--ink) / 0.86); }
 h2 { font-weight: 500; }
 ul { list-style: none; padding: 0; }
 li { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
