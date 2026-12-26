@@ -1,8 +1,9 @@
 // One source of truth: storage holds the settings, sync() makes the browser match them.
-import { allow, learn, lookup } from "./ai.js";
+import { allow, learn, learnLook, looked, lookup } from "./ai.js";
 import * as channels from "./channels.js";
 import { DEFAULTS } from "./settings.js";
 import { segments } from "./sponsors.js";
+import { look, prepare } from "./thumbnails.js";
 
 const YOUTUBE = ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"];
 const WATCH = ["*://www.youtube.com/*"];
@@ -54,10 +55,12 @@ async function sync() {
       on.fourPerRow && add("yt-grid", WATCH, ["youtube-grid.css"], top),
       on.noAutoplay && add("yt-autoplay", WATCH, ["youtube-autoplay.js"], top),
       on.skipSponsors && add("yt-sponsors", YOUTUBE, ["toast.js", "toast.css", "youtube-sponsors.js"]),
-      // The AI filter and channel blocking share one script that reads the tiles.
-      (on.hideAi || on.blockChannels) && add("yt-tiles", WATCH, [
+      // The AI filters and channel blocking share one script that reads the tiles.
+      (on.hideAi || on.hideAiThumbs || on.blockChannels) && add("yt-tiles", WATCH, [
         "youtube-tiles.js",
-        ...(on.hideAi ? ["youtube-ai.js", "youtube-ai.css"] : []),
+        ...(on.hideAi ? ["youtube-ai.js"] : []),
+        ...(on.hideAiThumbs ? ["youtube-thumbs.js"] : []),
+        ...(on.hideAi || on.hideAiThumbs ? ["youtube-ai.css"] : []),
         ...(on.blockChannels ? ["toast.js", "toast.css", "youtube-channels.js", "youtube-channels.css"] : []),
       ], top),
       add("ig-data", INSTAGRAM, ["instagram-data.js"], { ...top, world: "MAIN" }),
@@ -68,6 +71,8 @@ async function sync() {
       ], ["following.js", "following.css"], top),
     ].filter(Boolean));
   }
+
+  if (enabled && on.hideAiThumbs) prepare().catch(console.error); // not waiting for the download
 
   const state = enabled ? "on" : "off";
   await chrome.action.setIcon({ path: { 16: `icons/${state}-16.png`, 32: `icons/${state}-32.png` } });
@@ -95,10 +100,21 @@ async function changeChannel(channel, block) {
   await tellYouTube({ type: "blocked", blocked: await channels.list() });
 }
 
+async function lookAt({ id, title, channel }) {
+  const known = (await looked([id]))[id];
+  if (known !== undefined) return { ai: known };
+  const ai = await look(id);
+  await learnLook({ id, title, channel, ai, reason: "The thumbnail looks AI made" });
+  return { ai: (await looked([id]))[id] }; // "Show" may have been pressed meanwhile
+}
+
 const actions = {
   sync: queueSync,
   lookup: ({ ids }) => lookup(ids),
   learn: ({ videos }) => learn(videos),
+  looked: ({ ids }) => looked(ids),
+  look: ({ video }) => lookAt(video),
+  model: ({ model }) => chrome.storage.local.set({ model }),
   segments: ({ id }) => segments(id),
   blocked: () => channels.list(),
   block: ({ channel }) => changeChannel(channel, true),
@@ -108,11 +124,11 @@ const actions = {
     await tellYouTube({ type: "allow", id });
   },
 };
-const FROM_POPUP = ["sync", "allow"]; // our own page scripts may ask for the rest
+const OWN_PAGES = ["sync", "allow", "model"]; // our scripts inside websites may ask for the rest
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  const fromPopup = sender.url?.startsWith(chrome.runtime.getURL(""));
-  if (!Object.hasOwn(actions, msg?.type) || (FROM_POPUP.includes(msg.type) && !fromPopup)) return;
+  const fromOwnPage = sender.url?.startsWith(chrome.runtime.getURL(""));
+  if (!Object.hasOwn(actions, msg?.type) || (OWN_PAGES.includes(msg.type) && !fromOwnPage)) return;
   actions[msg.type](msg).then(
     (result) => reply(result ?? { ok: true }),
     (error) => { console.error(error); reply({ ok: false }); }

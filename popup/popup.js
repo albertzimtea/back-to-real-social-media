@@ -5,7 +5,7 @@ const files = await (await fetch(chrome.runtime.getURL("manifest.json"), { cache
 if (files.version !== chrome.runtime.getManifest().version) chrome.runtime.reload();
 
 const $ = (id) => document.getElementById(id);
-const read = () => chrome.storage.local.get({ ...DEFAULTS, hidden: [], blocked: [] });
+const read = () => chrome.storage.local.get({ ...DEFAULTS, hidden: [], blocked: [], model: null });
 const send = (type, data) => chrome.runtime.sendMessage({ type, ...data });
 
 let tab;
@@ -74,7 +74,11 @@ const sites = Object.entries(FEATURES).map(([name, { hosts, switches }]) => {
     input.id = key;
     input.setAttribute("role", "switch");
     input.addEventListener("change", () => apply({ [key]: input.checked }, hosts));
-    row.append(el("span", "title", title), input);
+    const text = el("span", "text");
+    const note = el("span", "note");
+    note.hidden = true;
+    text.append(el("span", "title", title), note);
+    row.append(text, input);
     details.append(row);
     return input;
   });
@@ -91,6 +95,15 @@ function fill({ details, count, ul }, items, rows) {
   details.hidden = !items.length;
   count.textContent = items.length;
   ul.replaceChildren(...rows.map(item));
+}
+
+// The thumbnail check needs a model. Say so before the switch goes on, and how far the download is.
+function showModel({ hideAiThumbs: on, model }) {
+  const note = $("hideAiThumbs").closest(".row").querySelector(".note");
+  note.hidden = model?.state === "ready";
+  note.textContent = !on ? "Downloads 199 MB once"
+    : model?.state === "failed" ? "Did not load, switch it off and on"
+    : `Downloading, ${model?.percent ?? 0}%`;
 }
 
 function render(settings) {
@@ -111,8 +124,11 @@ function render(settings) {
     count.textContent = active ? `${active} on` : "Off";
   }
 
-  fill(lists.hidden, settings.hideAi ? hidden : [], hidden.slice(0, 4).map((video) => ({
-    title: video.title, note: video.channel, hint: video.reason,
+  showModel(settings);
+
+  const shown = hidden.filter((video) => settings[video.by ?? "hideAi"]);
+  fill(lists.hidden, shown, shown.map((video) => ({
+    title: video.title, note: video.channel, hint: `${video.title}\n${video.reason}`,
     image: `https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`,
     action: "Show", run: () => send("allow", { id: video.id }),
   })));
@@ -129,6 +145,9 @@ async function apply(change, hosts = [host]) {
   if (host && hosts.includes(host)) chrome.tabs.reload(tab.id);
 }
 
+chrome.storage.onChanged.addListener(async (changes) => {
+  if (changes.model) showModel(await read());
+});
 $("all-toggle").addEventListener("change", (e) => apply({ enabled: e.target.checked }));
 $("site-toggle").addEventListener("change", async (e) => {
   const rest = (await read()).paused.filter((h) => h !== host);

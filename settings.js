@@ -5,6 +5,7 @@ export const FEATURES = {
     switches: {
       noShorts: "No Shorts or games",
       hideAi: "No AI videos",
+      hideAiThumbs: "No AI thumbnails",
       skipSponsors: "Skip sponsor segments",
       noAutoplay: "No autoplay",
       fourPerRow: "4 videos per row",
@@ -24,5 +25,6 @@ export const FEATURES = {
   },
 };
 
+const OFF = ["hideAiThumbs"]; // needs a large download, so you choose
 const keys = Object.values(FEATURES).flatMap((site) => Object.keys(site.switches));
-export const DEFAULTS = { enabled: true, paused: [], ...Object.fromEntries(keys.map((key) => [key, true])) };
+export const DEFAULTS = { enabled: true, paused: [], ...Object.fromEntries(keys.map((key) => [key, !OFF.includes(key)])) };

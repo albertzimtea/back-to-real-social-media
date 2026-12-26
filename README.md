@@ -19,6 +19,7 @@ No ads, no reels, no slop. A small extension for Dia, Chrome and other Chromium 
 * Skips sponsor segments inside videos, with an Undo button
 * Removes Shorts and Playables (games)
 * Hides AI made videos, using the AI label YouTube makes creators set
+* Hides videos with an AI made thumbnail, by looking at the picture on your own computer (off until you switch it on)
 * Adds a button to every video that blocks the whole channel
 * Turns off autoplay
 * Shows 4 larger videos per row on the home feed
@@ -47,12 +48,29 @@ Keep the folder where it is, the browser reads the extension from there. To upda
 
 ## Hiding AI videos
 
-No key, no account and no model. It checks videos on the home feed, in search and next to a video, in two steps:
+No key and no account. There are two switches, and the popup lists what they hid. "Show" brings a video back for good. Channels you open and your subscriptions page are left alone.
+
+**No AI videos** checks videos on the home feed, in search and next to a video, in two steps:
 
 1. The title says it is AI made, for example "AI cover" or "Made with AI". Tutorials and news about AI stay.
 2. YouTube's own label, "Content was made with AI", is on the video. This asks YouTube for under 1 KB per video, without your cookies.
 
-It cannot look at a thumbnail and tell. An AI video that nobody labelled still shows. The popup lists what was hidden, and "Show" brings a video back for good. Channels you open and your subscriptions page are left alone.
+**No AI thumbnails** looks at the picture itself. It is off at first, because it needs a 199 MB download from Hugging Face, once. After that everything runs on your computer and no picture is sent anywhere.
+
+It looks at every thumbnail twice, whole and cropped, and only hides the video if it is at least 99% sure both times. In a test on 233 thumbnails:
+
+| Thumbnails | Hidden |
+| --- | --- |
+| Videos YouTube labels as AI | 27 of 51 |
+| Videos from before AI pictures, at least 5 years old | 0 of 61 |
+| Recent videos without a label | 17 of 120 |
+
+The 99% was chosen on these same pictures, so expect a few more mistakes in real life. Good to know:
+
+* It goes by the thumbnail only. A real video with an AI made thumbnail is hidden too.
+* Stills from films, anime and music videos are where it came closest to a mistake.
+* It takes about a second per video on a recent Mac, starting with what is on screen, so a video can show first and then disappear.
+* It uses up to half your processor and about 1 GB of memory while it looks, and gives the memory back after 3 quiet minutes.
 
 ## Skipping sponsors
 
@@ -71,6 +89,8 @@ The times come from [SponsorBlock](https://sponsor.ajay.app), a free database fi
 | --- | --- |
 | `background.js` | Turns everything on or off to match the popup |
 | `settings.js` | Every switch and what is on from the start |
+| `thumbnails.js`, `thumbnails/` | Look at a thumbnail and tell if it is AI made |
+| `vendor/onnxruntime/` | Runs the picture model, by Microsoft |
 | `ai.js`, `channels.js`, `sponsors.js` | Remember AI videos and blocked channels, look up sponsor times |
 | `popup/` | The popup |
 | `rules/ads.json` | Ad servers that never get to load, built by `tools/build-rules.mjs` |
@@ -84,5 +104,7 @@ To block another ad server, add it to `tools/build-rules.mjs`, then run `node to
 ## License
 
 MIT
+
+The thumbnail check uses [ai-image-detector-deploy](https://huggingface.co/haywoodsloan/ai-image-detector-deploy) by Sloan Haywood (Apache 2.0) in a [version for browsers](https://huggingface.co/SoldadoXara/ai-image-detector-deploy-ONNX), and [ONNX Runtime](https://github.com/microsoft/onnxruntime) by Microsoft (MIT).
 
 Sponsor times are SponsorBlock data, used under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

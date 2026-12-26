@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Back to real social media",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "description": "Blocks ads across the web. No Shorts, games or AI made videos on YouTube. No sponsor segments. No endless Reels on Instagram.",
   "minimum_chrome_version": "120",
-  "permissions": ["declarativeNetRequest", "scripting", "storage"],
+  "permissions": ["declarativeNetRequest", "offscreen", "scripting", "storage", "unlimitedStorage"],
   "host_permissions": ["<all_urls>"],
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
+  "cross_origin_embedder_policy": { "value": "credentialless" },
+  "cross_origin_opener_policy": { "value": "same-origin" },
   "background": { "service_worker": "background.js", "type": "module" },
   "action": {
     "default_title": "Back to real social media",

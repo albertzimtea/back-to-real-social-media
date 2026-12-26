@@ -47,7 +47,7 @@ svg { display: block; width: 16px; height: 16px; flex: none; }
 /* Rows share one keyline: icon at 16, label at 40, switch ends at 304 */
 #groups, #everywhere { border-top: 1px solid var(--hair); }
 #groups { padding: 8px; }
-summary, .row { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 8px; }
+summary, .row { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border-radius: 8px; }
 summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary:hover, .row:not(#everywhere):hover { background: var(--hover); }
@@ -59,7 +59,9 @@ details[open]:not(:last-child) { margin-bottom: 8px; }
 #everywhere { height: 52px; padding: 0 16px; border-radius: 0; }
 
 /* Hidden videos and blocked channels */
-ul { list-style: none; padding: 0; }
+ul { max-height: 200px; overflow-y: auto; list-style: none; padding: 0; }
+.row:has(.note:not([hidden])):not(#here) { padding-block: 6px; }
+.row .note { font-size: 12px; line-height: 16px; }
 li { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 4px 8px 4px 32px; }
 li img { width: 64px; height: 36px; border-radius: 6px; object-fit: cover; background: var(--fill); }
 li .note { font-size: 12px; line-height: 16px; }
